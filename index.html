@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh‑CN">
+<head>
+  <meta charset="UTF‑8">
+  <meta name="viewport" content="width=device‑width, initial‑scale=1.0">
+  <title>Todo‑Demo 待办清单</title>
+  <style>
+    * {
+      margin:0;
+      padding:0;
+      box‑sizing:border‑box;
+      font‑family:system‑ui, sans‑serif;
+    }
+    body {
+      background:#f0f2f5;
+      max‑width:520px;
+      margin:60px auto;
+      padding:0 20px;
+    }
+    .container {
+      background:#fff;
+      padding:30px;
+      border‑radius:12px;
+      box‑shadow:0 2px 12px #00000014;
+    }
+    h1 {
+      text‑align:center;
+      margin‑bottom:24px;
+      color:#222;
+    }
+    .input‑row {
+      display:flex;
+      gap:8px;
+      margin‑bottom:24px;
+    }
+    #todoInput {
+      flex:1;
+      padding:10px 14px;
+      border:1px solid #ddd;
+      border‑radius:6px;
+      font‑size:16px;
+    }
+    #addBtn {
+      padding:10px 18px;
+      background:#2563eb;
+      color:white;
+      border:none;
+      border‑radius:6px;
+      cursor:pointer;
+    }
+    .todo‑item {
+      display:flex;
+      align‑items:center;
+      justify‑content:space‑between;
+      padding:12px 10px;
+      border‑bottom:1px solid #eee;
+    }
+    .todo‑item.done .text{
+      text‑decoration:line‑through;
+      color:#999;
+    }
+    .del‑btn {
+      background:#ef4444;
+      color:white;
+      border:none;
+      padding:4px 10px;
+      border‑radius:4px;
+      cursor:pointer;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>待办清单</h1>
+  <div class="input‑row">
+    <input id="todoInput" placeholder="输入新的待办事项">
+    <button id="addBtn">添加</button>
+  </div>
+  <div id="listWrap"></div>
+</div>
+
+<script>
+const input = document.querySelector('#todoInput');
+const addBtn = document.querySelector('#addBtn');
+const listWrap = document.querySelector('#listWrap');
+
+function render(){
+  const arr = JSON.parse(localStorage.getItem('todos')||'[]');
+  listWrap.innerHTML = '';
+  arr.forEach((item,idx)=>{
+    const div = document.createElement('div');
+    div.className = 'todo‑item' + (item.done?' done':'');
+    div.innerHTML = `
+      <label>
+        <input type="checkbox" ${item.done?'checked':''} data‑idx="${idx}">
+        <span class="text">${escapeHtml(item.text)}</span>
+      </label>
+      <button class="del‑btn" data‑idx="${idx}">删除</button>
+    `;
+    listWrap.appendChild(div);
+  })
+}
+
+function escapeHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function save(arr){
+  localStorage.setItem('todos', JSON.stringify(arr));
+  render();
+}
+
+addBtn.onclick = ()=>{
+  const val = input.value.trim();
+  if(!val) return;
+  const arr = JSON.parse(localStorage.getItem('todos')||'[]');
+  arr.push({text:val, done:false});
+  save(arr);
+  input.value='';
+}
+
+listWrap.onclick = e=>{
+  const arr = JSON.parse(localStorage.getItem('todos')||'[]');
+  if(e.target.tagName==='INPUT' && e.target.dataset.idx){
+    const i = Number(e.target.dataset.idx);
+    arr[i].done = e.target.checked;
+    save(arr);
+  }
+  if(e.target.classList.contains('del‑btn')){
+    const i = Number(e.target.dataset.idx);
+    arr.splice(i,1);
+    save(arr);
+  }
+}
+render();
+</script>
+</body>
+</html>
